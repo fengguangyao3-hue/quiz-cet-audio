@@ -103,8 +103,10 @@ export async function onRequest(context) {
     headers: { 'Accept-Encoding': 'identity' }
   });
   const assetResp = await env.ASSETS.fetch(assetReq);
-  if (!assetResp.ok) {
-    return assetResp;
+  const assetType = (assetResp.headers.get('Content-Type') || '').toLowerCase();
+  if (!assetResp.ok || assetType.includes('text/html')) {
+    try { await assetResp.body?.cancel(); } catch (_) {}
+    return new Response('Audio Not Found', { status: 404, headers: CORS_HEADERS });
   }
 
   const lenHeader = assetResp.headers.get('Content-Length');
